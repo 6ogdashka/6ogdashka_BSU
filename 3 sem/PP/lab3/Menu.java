@@ -79,10 +79,17 @@ public class Menu {
     private static void recoverPasswordByArchiveName(Scanner scanner, String adminPass) {
         String archiveName = readRequiredText(scanner, "Введите название архива (например, data.zip): ");
         String recovered = CryptoArchiveManager.recoverArchivePassword(archiveName, adminPass);
-        if (recovered == null) {
-            System.out.println("Пароль для архива \"" + archiveName + "\" не найден или не удалось расшифровать.");
-        } else {
+        if (recovered != null) {
             System.out.println("Пароль для архива \"" + archiveName + "\": " + recovered);
+        } else if (!CryptoArchiveManager.hasVaultRecordFor(archiveName)) {
+            System.out.println("В хранилище администратора нет записи для архива \"" + archiveName + "\".");
+            System.out.println("Причина: архив был создан без входа в режим администратора,"
+                    + " поэтому его пароль не был сохранён.");
+            System.out.println("Теперь при создании архива программа сама запрашивает супер-пароль"
+                    + " и сохраняет пароль для восстановления.");
+        } else {
+            System.out.println("Запись для архива \"" + archiveName + "\" есть,"
+                    + " но пароль не удалось расшифровать.");
         }
     }
 
@@ -189,6 +196,7 @@ public class Menu {
                 case 3 -> XmlManager.writeToXml(readFileName(scanner, XML_FILE), STORAGE);
                 case 4 -> JsonManager.writeToJson(readFileName(scanner, JSON_FILE), STORAGE);
                 case 5 -> {
+                    ensureAdminPassword(scanner);
                     boolean useJar = chooseArchiveFormat(scanner);
                     String defaultArchive = ARCHIVE_BASE + (useJar ? ".jar" : ".zip");
                     FileManager.writeToArchive(scanner, readFileName(scanner, defaultArchive),
@@ -219,6 +227,8 @@ public class Menu {
     }
 
     private static void createArchiveFromFile(Scanner scanner) {
+        ensureAdminPassword(scanner);
+
         String sourceFile = readFileName(scanner, FILENAME);
         Path sourcePath = Paths.get(sourceFile);
         if (!Files.exists(sourcePath) || Files.isDirectory(sourcePath)) {
@@ -245,6 +255,20 @@ public class Menu {
             System.out.println("Файл \"" + sourceFile + "\" упакован в " + archiveFile);
         } catch (Exception e) {
             MachineFactory.logError("Ошибка создания архива " + archiveFile + ": " + e.getMessage());
+        }
+    }
+
+    private static void ensureAdminPassword(Scanner scanner) {
+        if (adminPassword != null && !adminPassword.isEmpty()) {
+            return;
+        }
+        System.out.println("Чтобы пароль архива можно было восстановить через супер-пароль,"
+                + " нужен режим администратора.");
+        String entered = CryptoArchiveManager.getOrInitAdminPassword(scanner);
+        if (entered != null) {
+            adminPassword = entered;
+        } else {
+            System.out.println("Архив будет создан без записи пароля в хранилище администратора.");
         }
     }
 

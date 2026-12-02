@@ -237,6 +237,21 @@ public class CryptoArchiveManager {
         }
     }
 
+    public static boolean hasVaultRecordFor(String archiveFilename) {
+        try {
+            VaultData vault = loadVault();
+            for (VaultRecord r : vault.records) {
+                if (r.archiveFile.equals(archiveFilename)) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (Exception e) {
+            MachineFactory.logError("Ошибка чтения хранилища администратора: " + e.getMessage());
+            return false;
+        }
+    }
+
     public static String findPasswordHashForFile(String archiveFilename) {
         Path path = passwordPath;
         if (!Files.exists(path)) {
