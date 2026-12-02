@@ -15,15 +15,13 @@ public class Main {
             String delimiters = reader.readLine();
 
             List<String> tokens = TextProcessor.processText(textLine, delimiters);
-            
-            String[] expNumbers = TextProcessor.findAndSortExpNumbers(tokens); 
+
+            String[] expNumbers = TextProcessor.findAndSortExpNumbers(tokens);
             String firstExp = TextProcessor.getFirstExpToken(tokens);
 
             List<String> times = TextProcessor.findTimes(tokens);
 
             String textAfterInsert = TextProcessor.insertRandomNumber(textLine, firstExp,delimiters);
-
-            
 
             String finalText = TextProcessor.removeMinLengthSubstrings(textAfterInsert);
 

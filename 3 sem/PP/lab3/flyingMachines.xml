@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE flyingMachines SYSTEM "flyingMachines.dtd">
+<flyingMachines>
+    <machine type="HangGlider">
+        <id>HG-001</id>
+        <modelCode>D-Alpha</modelCode>
+        <modelName>SwiftStream</modelName>
+        <releaseDate>01.2022</releaseDate>
+        <price>1250.0</price>
+        <maxWeight>110.0</maxWeight>
+        <manual/>
+        <sailArea>14.5</sailArea>
+        <frameMaterial>Carbon</frameMaterial>
+    </machine>
+    <machine type="HangGlider">
+        <id>HG-005</id>
+        <modelCode>D-Zeta</modelCode>
+        <modelName>Nighthawk</modelName>
+        <releaseDate>09.2022</releaseDate>
+        <price>1950.0</price>
+        <maxWeight>108.0</maxWeight>
+        <manual>Подарочная упаковка</manual>
+        <sailArea>16.0</sailArea>
+        <frameMaterial>Carbon</frameMaterial>
+    </machine>
+    <machine type="HangGlider">
+        <id>HG-014</id>
+        <modelCode>D-Beta</modelCode>
+        <modelName>Vortex 100</modelName>
+        <releaseDate>03.2024</releaseDate>
+        <price>1980.0</price>
+        <maxWeight>112.0</maxWeight>
+        <manual>Каталог "2024"</manual>
+        <sailArea>15.0</sailArea>
+        <frameMaterial>Carbon</frameMaterial>
+    </machine>
+    <machine type="MotorGlider">
+        <id>MG-002</id>
+        <modelCode>M-Delta</modelCode>
+        <modelName>CloudRunner</modelName>
+        <releaseDate>04.2022</releaseDate>
+        <price>9200.0</price>
+        <maxWeight>350.0</maxWeight>
+        <manual/>
+        <enginePower>55.0</enginePower>
+        <fuelCapacity>50.0</fuelCapacity>
+    </machine>
+    <machine type="MotorGlider">
+        <id>MG-006</id>
+        <modelCode>M-Delta</modelCode>
+        <modelName>CloudRunner 2</modelName>
+        <releaseDate>12.2022</releaseDate>
+        <price>10500.0</price>
+        <maxWeight>360.0</maxWeight>
+        <manual>Комплект: шлем &amp; крепления</manual>
+        <enginePower>58.0</enginePower>
+        <fuelCapacity>55.0</fuelCapacity>
+    </machine>
+    <machine type="MotorGlider">
+        <id>MG-012</id>
+        <modelCode>M-Omega</modelCode>
+        <modelName>ThunderBird Elite</modelName>
+        <releaseDate>12.2023</releaseDate>
+        <price>13500.0</price>
+        <maxWeight>430.0</maxWeight>
+        <manual>Корпоративный заказ</manual>
+        <enginePower>85.0</enginePower>
+        <fuelCapacity>95.0</fuelCapacity>
+    </machine>
+</flyingMachines>

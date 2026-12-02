@@ -1,17 +1,22 @@
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class EquipmentStorage {
-    private List<FlyingMachine> list = new ArrayList<>();
-    private Map<String, FlyingMachine> map = new HashMap<>();
+    private final List<FlyingMachine> list = new ArrayList<>();
+    private final Map<String, FlyingMachine> map = new HashMap<>();
 
     public void add(FlyingMachine machine) {
-        if (machine != null && machine.getId() != null) {
-            list.add(machine);
-            map.put(machine.getId(), machine);
+        if (machine == null || machine.getId() == null) {
+            return;
         }
+        FlyingMachine old = map.put(machine.getId(), machine);
+        if (old != null) {
+            list.remove(old);
+        }
+        list.add(machine);
     }
 
     public void remove(String id) {
@@ -22,7 +27,13 @@ public class EquipmentStorage {
     }
 
     public List<FlyingMachine> getList() { return list; }
+
     public Map<String, FlyingMachine> getMap() { return map; }
+
+    public void clear() {
+        list.clear();
+        map.clear();
+    }
 
     public void sortByPrice() {
         list.sort(Comparator.comparingDouble(FlyingMachine::getPrice));
@@ -30,16 +41,5 @@ public class EquipmentStorage {
 
     public void sortByModelName() {
         list.sort(Comparator.comparing(FlyingMachine::getModelName));
-    }
-
-    public void printToFile(String filename) {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
-            writer.println("Type;ID;ModelCode;ModelName;ReleaseDate;Price;MaxWeight;Manual;Specific1;Specific2");
-            for (FlyingMachine machine : list) {
-                writer.println(machine.toString());
-            }
-        } catch (IOException e) {
-            System.out.println("Ошибка записи файла: " + e.getMessage());
-        }
     }
 }

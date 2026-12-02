@@ -14,25 +14,24 @@ enum class CurrentAction{
     END_WORK
 };
 
-bool start = false;
-
-struct ThreadData {
+struct ThreadsData {
     std::vector<int> vec;
+    bool start = false;
     std::vector<CurrentAction> Action;
     std::mutex mtx;
     std::vector<std::unique_ptr<std::binary_semaphore>> sem_resume;
 
-    ThreadData(std::vector<int> vec_, std::vector<CurrentAction> Action_, int count) 
+    ThreadsData(std::vector<int> vec_,std::vector<CurrentAction> Action_, int marker_count) 
         : vec(vec_), Action(Action_) {
-        for (int i = 0; i <= count; ++i) {
+        for (int i = 0; i <= marker_count; ++i) {
             sem_resume.push_back(std::make_unique<std::binary_semaphore>(0));
         }
     } 
 };
 
-void marker(ThreadData& data, int order) {
+void marker(ThreadsData& data, int order) {
     std::freopen("out.txt", "w", stdout);
-    while (!start) {
+    while (!data.start) {
         std::this_thread::yield();
     }
     srand(order);
@@ -40,7 +39,7 @@ void marker(ThreadData& data, int order) {
     while (true) {
         int term = rand();
         int idx = term % data.vec.size();
-        
+       
         {
             std::lock_guard<std::mutex> lock(data.mtx);
             if (data.vec[idx] == 0) {
@@ -52,7 +51,7 @@ void marker(ThreadData& data, int order) {
             } else {
                 std::cout << "Порядковый номер потока:" << order << "\n";
                 std::cout << "Было помечено " << markered_ouwself.size() << " элементов\n";
-                std::cout << "Элемент с индексом " << idx << " невозможно поменить\n";
+                std::cout << "Элемент с индексом " << idx << " невозможно пометить\n";
                 data.Action[order] = CurrentAction::WAIT_PERMISSION_TO_WORK;
             }
         }
@@ -67,21 +66,21 @@ void marker(ThreadData& data, int order) {
         }
     }
 
-    std::lock_guard<std::mutex> lock(data.mtx);
+    //std::lock_guard<std::mutex> lock(data.mtx);
     for (int i : markered_ouwself) {
         data.vec[i] = 0;
     }
     data.Action[order] = CurrentAction::END_WORK;
 }
 
-bool IsAllThreadEndWork(ThreadData& data, int marker_count) {
+bool IsAllThreadEndWork(ThreadsData& data, int marker_count) {
     std::lock_guard<std::mutex> lock(data.mtx);
     return std::all_of(data.Action.begin() + 1, data.Action.begin() + marker_count + 1, [](CurrentAction action) {
         return action == CurrentAction::END_WORK;
     });
 }
 
-bool IsAllThreadWaitToPermission(ThreadData& data, int marker_count) {
+bool IsAllThreadWaitToPermission(ThreadsData& data, int marker_count) {
     std::lock_guard<std::mutex> lock(data.mtx);
     return std::all_of(data.Action.begin() + 1, data.Action.begin() + marker_count + 1, [](CurrentAction action) {
         return action == CurrentAction::WAIT_PERMISSION_TO_WORK || action == CurrentAction::END_WORK;
@@ -101,14 +100,14 @@ int main() {
 
     std::vector<CurrentAction> action_vec(marker_count + 1, CurrentAction::WORK);
 
-    ThreadData data(vec, action_vec, marker_count);
+    ThreadsData data(vec, action_vec, marker_count);
 
     std::vector<std::thread> threads;
     for (int i = 1; i <= marker_count; ++i) {
         threads.emplace_back(marker, std::ref(data),i);
     }
 
-    start = true;
+    data.start = true;
 
     while (!IsAllThreadEndWork(data, marker_count)) {
         while (!IsAllThreadWaitToPermission(data, marker_count)) {
@@ -128,10 +127,9 @@ int main() {
 
         {
             std::lock_guard<std::mutex> lock(data.mtx);
+            if ( data.Action[order] != CurrentAction::END_WORK ) data.sem_resume[order]->release();
             data.Action[order] = CurrentAction::END_WORK;
         }
-
-        data.sem_resume[order]->release();
 
         {
             std::lock_guard<std::mutex> lock(data.mtx);
@@ -147,6 +145,11 @@ int main() {
                 data.sem_resume[i]->release();
             }
         }
+    }
+    
+    std::cout << "\nСодержимое массива:";
+    for ( int i : vec ) {
+        std::cout << i << " ";
     }
 
     for (auto& t : threads) {

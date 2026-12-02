@@ -1,7 +1,9 @@
+#include <cstdlib>
+#include <mutex>
+#include <thread>
 #define TESTING
 #include "main.cpp"
 #include <gtest/gtest.h>
-#include <chrono>
 
 TEST(Lab3Test, InitializationAndZeroFill) {
     int size = 10;
@@ -9,7 +11,7 @@ TEST(Lab3Test, InitializationAndZeroFill) {
     std::vector<int> vec(size, 0);
     std::vector<CurrentAction> actions(count + 1, CurrentAction::WORK);
     
-    ThreadData data(vec, actions, count);
+    ThreadsData data(vec, actions, count);
 
     EXPECT_EQ(data.vec.size(), size);
     for (int val : data.vec) {
@@ -24,7 +26,7 @@ TEST(Lab3Test, CheckAllThreadsEndWork) {
     std::vector<int> vec(size, 0);
     std::vector<CurrentAction> actions(count + 1, CurrentAction::WORK);
     
-    ThreadData data(vec, actions, count);
+    ThreadsData data(vec, actions, count);
 
     EXPECT_FALSE(IsAllThreadEndWork(data, count));
 
@@ -34,29 +36,56 @@ TEST(Lab3Test, CheckAllThreadsEndWork) {
     EXPECT_TRUE(IsAllThreadEndWork(data, count));
 }
 
-TEST(Lab3Test, MarkerCleanupOnTermination) {
-    start = false;
-    int size = 5;
+TEST(Lab3Test, CorrectWork) {
+    int size = 10;
+    int marker_count = 3;
     std::vector<int> vec(size, 0);
-    std::vector<CurrentAction> actions(2, CurrentAction::WORK);
-    
-    ThreadData data(vec, actions, 1);
+    std::vector<CurrentAction> actions(marker_count + 1, CurrentAction::WORK);
+    ThreadsData data(vec, actions, marker_count);
+    std::vector<std::thread> threads;
 
-    std::thread t(marker, std::ref(data), 1);
+    for (int i = 1; i <= marker_count; i++) {
+        threads.emplace_back(marker, std::ref(data), i);
+    }
+    data.start = true;
 
-    start = true;
+    while (!IsAllThreadEndWork(data, marker_count)) {
+        while (!IsAllThreadWaitToPermission(data, marker_count)) {
+            std::this_thread::yield();
+        }
 
-    while (true) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(2));
-        std::lock_guard<std::mutex> lock(data.mtx);
-        if (data.Action[1] == CurrentAction::WAIT_PERMISSION_TO_WORK) {
-            data.Action[1] = CurrentAction::END_WORK;
-            data.sem_resume[1]->release();
-            break;
+        int order = rand() % marker_count + 1;
+
+        {
+            std::lock_guard<std::mutex> lock(data.mtx);
+            if (data.Action[order] != CurrentAction::END_WORK) {
+                data.sem_resume[order]->release();
+            }
+            data.Action[order] = CurrentAction::END_WORK;
+        }
+
+        {
+            std::lock_guard<std::mutex> lock(data.mtx);
+            for (int i = 1; i <= marker_count; ++i) {
+                if (data.Action[i] != CurrentAction::END_WORK) {
+                    data.Action[i] = CurrentAction::WORK;
+                }
+            }
+        }
+
+        {
+            std::lock_guard<std::mutex> lock(data.mtx);
+            for (int i = 1; i <= marker_count; ++i) {
+                if (i != order && data.Action[i] != CurrentAction::END_WORK) {
+                    data.sem_resume[i]->release();
+                }
+            }
         }
     }
 
-    t.join();
+    for (auto& t : threads) {
+        t.join();
+    }
 
     for (int v : data.vec) {
         EXPECT_EQ(v, 0);

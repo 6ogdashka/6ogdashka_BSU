@@ -1,79 +1,137 @@
-import java.io.*;
-import java.text.SimpleDateFormat;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Scanner;
 
 public class FileManager {
-    private static final String LOG_FILE = "error.log";
-    private static final SimpleDateFormat SDF = new SimpleDateFormat("MM.yyyy");
+    private static final String HEADER =
+            "Type;ID;ModelCode;ModelName;ReleaseDate;Price;MaxWeight;Manual;Specific1;Specific2";
+    private static final String[] FIELD_NAMES = {
+            "id", "modelCode", "modelName", "releaseDate", "price", "maxWeight", "manual"
+    };
 
-    static {
-        SDF.setLenient(false);   // <-- запрещаем "13.2024" и прочий мусор
+    private FileManager() {
     }
 
     public static void readFromFile(String filename, EquipmentStorage storage) {
-        try (BufferedReader reader = new BufferedReader(new FileReader(filename));
-             PrintWriter logWriter = new PrintWriter(new FileWriter(LOG_FILE, true))) {
-
-            String line = reader.readLine();
-            int lineNumber = 1;
-
-            while ((line = reader.readLine()) != null) {
-                lineNumber++;
-                try {
-                    String[] parts = line.split(";");
-                    if (parts.length < 10) {
-                        throw new IllegalArgumentException("Недостаточно полей в строке");
-                    }
-
-                    String type = parts[0];
-                    String id = parts[1];
-                    String modelCode = parts[2];
-                    String modelName = parts[3];
-
-                    if (!parts[4].matches("(0[1-9]|1[0-2])\\.\\d{4}")) {
-                        throw new IllegalArgumentException("Неверный формат месяца/года: " + parts[4]);
-                    }
-                    Date releaseDate = SDF.parse(parts[4]);
-
-                    double price = Double.parseDouble(parts[5]);
-                    double maxWeight = Double.parseDouble(parts[6]);
-                    String manual = parts[7];
-
-                    FlyingMachine machine = null;
-                    if ("HangGlider".equals(type)) {
-                        double sailArea = Double.parseDouble(parts[8]);
-                        String frameMaterial = parts[9];
-                        machine = new HangGlider(id, modelCode, modelName, releaseDate,
-                                                 price, maxWeight, manual, sailArea, frameMaterial);
-                    } else if ("MotorGlider".equals(type)) {
-                        double enginePower = Double.parseDouble(parts[8]);
-                        double fuelCapacity = Double.parseDouble(parts[9]);
-                        machine = new MotorGlider(id, modelCode, modelName, releaseDate,
-                                                  price, maxWeight, manual, enginePower, fuelCapacity);
-                    }
-
-                    if (machine != null) {
-                        storage.add(machine);
-                    }
-                } catch (Exception e) {
-                    String errorMsg = "Ошибка в строке " + lineNumber + ": " + e.getMessage();
-                    System.out.println(errorMsg);
-                    logWriter.println(new Date() + " - " + errorMsg + " | Строка: " + line);
-                }
-            }
+        try (BufferedReader reader = new BufferedReader(
+                new FileReader(filename, StandardCharsets.UTF_8))) {
+            readFromReader(reader, storage);
         } catch (IOException e) {
-            System.out.println("Ошибка чтения файла: " + e.getMessage());
+            MachineFactory.logError("Ошибка чтения файла: " + e.getMessage());
         }
     }
 
-    public static void writeToFile(String filename, EquipmentStorage storage) {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
-            writer.println("Type;ID;ModelCode;ModelName;ReleaseDate;Price;MaxWeight;Manual;Specific1;Specific2");
-            for (FlyingMachine machine : storage.getList()) {
-                writer.println(machine.toString());
+    public static void readFromArchive(Scanner scanner, String archiveFilename,
+                                       EquipmentStorage storage, boolean useJar) {
+        readFromArchive(scanner, archiveFilename, storage, useJar, null);
+    }
+
+    public static void readFromArchive(Scanner scanner, String archiveFilename,
+                                       EquipmentStorage storage, boolean useJar, String adminPassword) {
+        String password = CryptoArchiveManager.promptAndVerifyPassword(
+                scanner, archiveFilename, true, adminPassword);
+        if (password == null) {
+            return;
+        }
+        try {
+            byte[] plainData = CryptoArchiveManager.readArchive(archiveFilename, useJar);
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(new ByteArrayInputStream(plainData), StandardCharsets.UTF_8))) {
+                readFromReader(reader, storage);
             }
+            System.out.println("Архив " + archiveFilename + " успешно прочитан и загружен.");
+        } catch (Exception e) {
+            MachineFactory.logError("Ошибка чтения архива " + archiveFilename + ": " + e.getMessage());
+        }
+    }
+
+    private static void readFromReader(BufferedReader reader, EquipmentStorage storage) throws IOException {
+        String line = reader.readLine();
+        int number = 1;
+
+        while ((line = reader.readLine()) != null) {
+            number++;
+            try {
+                storage.add(toMachine(line));
+            } catch (Exception e) {
+                MachineFactory.logError("Ошибка в строке " + number + ": "
+                        + e.getMessage() + " | " + line);
+            }
+        }
+    }
+
+    private static FlyingMachine toMachine(String line) throws Exception {
+        String[] parts = line.split(";", -1);
+        if (parts.length != 10) {
+            throw new IllegalArgumentException("Ожидалось 10 полей, найдено " + parts.length);
+        }
+
+        Map<String, String> fields = new HashMap<>();
+        for (int i = 0; i < FIELD_NAMES.length; i++) {
+            fields.put(FIELD_NAMES[i], parts[i + 1]);
+        }
+
+        if ("HangGlider".equals(parts[0])) {
+            fields.put("sailArea", parts[8]);
+            fields.put("frameMaterial", parts[9]);
+        } else {
+            fields.put("enginePower", parts[8]);
+            fields.put("fuelCapacity", parts[9]);
+        }
+
+        return MachineFactory.create(parts[0], fields);
+    }
+
+    public static void writeToFile(String filename, EquipmentStorage storage) {
+        try (PrintWriter writer = new PrintWriter(
+                new FileWriter(filename, StandardCharsets.UTF_8))) {
+            writeToPrintWriter(writer, storage);
         } catch (IOException e) {
-            System.out.println("Ошибка записи файла: " + e.getMessage());
+            MachineFactory.logError("Ошибка записи файла: " + e.getMessage());
+        }
+    }
+
+    public static void writeToArchive(Scanner scanner, String archiveFilename,
+                                      EquipmentStorage storage, boolean useJar) {
+        writeToArchive(scanner, archiveFilename, storage, useJar, null);
+    }
+
+    public static void writeToArchive(Scanner scanner, String archiveFilename,
+                                      EquipmentStorage storage, boolean useJar, String adminPassword) {
+        System.out.print("Введите пароль для архива \"" + archiveFilename + "\": ");
+        String password = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
+        if (password.isEmpty()) {
+            System.out.println("Пароль не может быть пустым. Сохранение отменено.");
+            return;
+        }
+        try {
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            try (PrintWriter writer = new PrintWriter(
+                    new OutputStreamWriter(baos, StandardCharsets.UTF_8), true)) {
+                writeToPrintWriter(writer, storage);
+            }
+            CryptoArchiveManager.writeArchive(
+                    archiveFilename, "data.txt", baos.toByteArray(), password, useJar, adminPassword);
+            System.out.println("Данные сохранены в архив " + archiveFilename);
+        } catch (Exception e) {
+            MachineFactory.logError("Ошибка записи архива " + archiveFilename + ": " + e.getMessage());
+        }
+    }
+
+    private static void writeToPrintWriter(PrintWriter writer, EquipmentStorage storage) {
+        writer.println(HEADER);
+        for (FlyingMachine machine : storage.getList()) {
+            writer.println(machine);
         }
     }
 }

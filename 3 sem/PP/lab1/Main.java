@@ -1,107 +1,170 @@
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
+import java.util.Objects;
 import java.util.Scanner;
 
 class SeriesCalculator {
+    static final int MIN_K = 1;
+    static final int MAX_K = 1000;
+    private static final double LOWER_BOUND = -1.0;
+    private static final double UPPER_BOUND = 1.0;
+    private static final int MAX_ITERATIONS = 10_000_000;
+
+    private SeriesCalculator() {
+    }
+
     public static double calculateSimple(double x, int k) {
+        validateX(x);
+        validateK(k);
         double e = Math.pow(10, -k);
+        if (e == 0.0) {
+            e = Double.MIN_VALUE;
+        }
+
         double sum = 1.0;
         double term = 1.0;
-        int n = 1;
 
-        do {
+        for (int n = 1; n <= MAX_ITERATIONS; n++) {
             term = term * (-x) * (2.0 * n - 1.0) / (2.0 * n);
-            if (Math.abs(term) >= e) {
-                sum += term;
-                n++;
+            if (Math.abs(term) < e) {
+                return sum;
             }
-        } while (Math.abs(term) >= e);
-        
-        return sum;
+            sum += term;
+        }
+        throw new ArithmeticException("Ряд не сошёлся за " + MAX_ITERATIONS
+                + " итераций: x = " + x + " слишком близко к границе интервала");
     }
 
     public static BigDecimal calculateBig(String xStr, int k) {
-    // погрешность 10^(-k) через сдвиг точки единицы влево
-    BigDecimal e = BigDecimal.ONE.movePointLeft(k);
-    
-    //конструктор перевода пользовательской строку в BigDecimal
-    BigDecimal x = new BigDecimal(xStr);
-    
-    // нулевой член ряда равен 1, сразу инициализируем 1 и переходим к шагу n = 1
-    BigDecimal sum = BigDecimal.ONE;
-    BigDecimal term = BigDecimal.ONE;
-    int n = 1;
+        Objects.requireNonNull(xStr, "xStr");
 
-    // точность с запасом и округление вверх
-    MathContext mc = new MathContext(k + 5, RoundingMode.HALF_UP);
+        validateK(k);
 
-    do {
-        // вычисление члена, 2L это константа типа BigDecimal 
-        BigDecimal num = BigDecimal.valueOf(2L * n - 1).multiply(x.negate());
-        
-        // знаменатель рекуррентного множителя: 2n
-        BigDecimal den = BigDecimal.valueOf(2L * n);
-        
-        // деление с обязательным контекстом mc для избежания бесконечных дробей ( делим num/den)
-        BigDecimal multiplier = num.divide(den, mc);
-        
-        // вычисляем следующее слагаемое через умножение предыдущего на коэффициент
-        term = term.multiply(multiplier, mc);
-        
-        if (term.abs().compareTo(e) >= 0) {
+        BigDecimal x = new BigDecimal(xStr.trim());
+        validateX(x);
+
+        BigDecimal e = BigDecimal.ONE.movePointLeft(k);
+
+        MathContext mc = new MathContext(k + 5, RoundingMode.HALF_UP);
+
+        BigDecimal sum = BigDecimal.ONE;
+        BigDecimal term = BigDecimal.ONE;
+
+        for (int n = 1; n <= MAX_ITERATIONS; n++) {
+            BigDecimal numerator = BigDecimal.valueOf(2L * n - 1).multiply(x.negate());
+
+            BigDecimal denominator = BigDecimal.valueOf(2L * n);
+
+            BigDecimal multiplier = numerator.divide(denominator, mc);
+
+            term = term.multiply(multiplier, mc);
+
+            if (term.abs().compareTo(e) < 0) {
+                return sum;
+            }
             sum = sum.add(term);
-            n++;
         }
-    } while (term.abs().compareTo(e) >= 0);
-    
-    return sum;
-}
+        throw new ArithmeticException("Ряд не сошёлся за " + MAX_ITERATIONS
+                + " итераций: x = " + x + " слишком близко к границе интервала");
+    }
+    private static void validateX(double x) {
+        if (Double.isNaN(x) || Double.isInfinite(x)) {
+            throw new IllegalArgumentException("x должен быть конечным числом, получено: " + x);
+        }
+        if (x <= LOWER_BOUND || x >= UPPER_BOUND) {
+            throw new IllegalArgumentException("Ряд сходится только при -1 < x < 1, получено x = " + x);
+        }
+    }
+    private static void validateX(BigDecimal x) {
+        if (x.abs().compareTo(BigDecimal.ONE) >= 0) {
+            throw new IllegalArgumentException("Ряд сходится только при -1 < x < 1, получено x = " + x);
+        }
+    }
+    private static void validateK(int k) {
+        if (k < MIN_K || k > MAX_K) {
+            throw new IllegalArgumentException("Точность k должна быть натуральным числом от "
+                    + MIN_K + " до " + MAX_K + ", получено k = " + k);
+        }
+    }
 }
 
 public class Main {
-    public static void main(String[] args) throws IOException {
-    
+
+    private Main() {
+    }
+
+    public static void main(String[] args) {
+
         Scanner scanner = new Scanner(System.in);
+
         System.out.println("--- Ввод для простых типов (double) ---");
-        System.out.print("Введите x (-1 < x < 1): ");
-        double xDouble = scanner.nextDouble(); // сканер читает дабл
-        System.out.print("Введите k (натуральное число): ");
-        int kDouble = scanner.nextInt(); //сканер читает инт
+        double xDouble = readDouble(scanner, "Введите x (-1 < x < 1): ");
+        int kDouble = readInt(scanner, "Введите k (натуральное число): ");
 
-        double sumDouble = SeriesCalculator.calculateSimple(xDouble, kDouble); // наш ответ
-        
-        double standardDouble = 1.0 / Math.sqrt(1.0 + xDouble); //обычный ответ
-
-        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         System.out.println("\n--- Ввод для типов BigDecimal ---");
-        System.out.print("Введите x (-1 < x < 1): ");
-        String xStr = reader.readLine(); // записывает наше огромное число в строку
-        System.out.print("Введите k (натуральное число): ");
-        int kBig = Integer.parseInt(reader.readLine()); // переводит точность в инт
+        String xStr = readLine(scanner, "Введите x (-1 < x < 1): ");
+        int kBig = readInt(scanner, "Введите k (натуральное число): ");
 
-        BigDecimal sumBig = SeriesCalculator.calculateBig(xStr, kBig); // наш ответ
-        double standardBigDouble = 1.0 / Math.sqrt(1.0 + Double.parseDouble(xStr)); // обычный ответ
+        try {
+            double sumDouble = SeriesCalculator.calculateSimple(xDouble, kDouble);
+            double standardDouble = 1.0 / Math.sqrt(1.0 + xDouble);
 
+            BigDecimal sumBig = SeriesCalculator.calculateBig(xStr, kBig);
+            double standardBigDouble = 1.0 / Math.sqrt(1.0 + Double.parseDouble(xStr));
+
+            printResults(sumDouble, standardDouble, sumBig, standardBigDouble, kDouble, kBig);
+        } catch (IllegalArgumentException | ArithmeticException e) {
+            System.err.println("Ошибка: " + e.getMessage());
+        }
+    }
+
+    private static void printResults(double sumDouble, double standardDouble,
+                                     BigDecimal sumBig, double standardBigDouble,
+                                     int kDouble, int kBig) {
+        int precisionDouble = kDouble + 1;
+        int precisionBig = kBig + 1;
 
         System.out.println("\n--- Результаты ---");
-        
-        int precisionD = kDouble + 1;
-        int precisionB = kBig + 1;
-        
-        System.out.printf("Моя сумма (double)      : %+-20." + precisionD + "f%n", sumDouble); // все это автоматически вызвает класс Formatter
-        System.out.printf("Стандартная сумма (double): %+-20." + precisionD + "f%n", standardDouble);
-        
-        System.out.printf("Моя сумма (BigDecimal)  : %+-20." + precisionB + "f%n", sumBig);
-        System.out.printf("Стандартная сумма (Big)   : %+-20." + precisionB + "f%n", standardBigDouble);
+        System.out.printf("Моя сумма (double)      : %+-20." + precisionDouble + "f%n", sumDouble);
+        System.out.printf("Стандартная сумма (double): %+-20." + precisionDouble + "f%n", standardDouble);
+        System.out.printf("Моя сумма (BigDecimal)  : %+-20." + precisionBig + "f%n", sumBig);
+        System.out.printf("Стандартная сумма (Big)   : %+-20." + precisionBig + "f%n", standardBigDouble);
 
         int roundedDouble = (int) Math.round(sumDouble);
         int roundedBig = sumBig.setScale(0, RoundingMode.HALF_UP).intValue();
 
         System.out.printf("Округленная сумма (double) в 16-ричном: %#X%n", roundedDouble);
         System.out.printf("Округленная сумма (Big) в 8-ричном    : %#o%n", roundedBig);
+    }
+
+    private static String readLine(Scanner scanner, String prompt) {
+        System.out.print(prompt);
+        if (!scanner.hasNextLine()) {
+            throw new IllegalStateException("Входные данные закончились");
+        }
+        return scanner.nextLine().trim();
+    }
+
+    private static double readDouble(Scanner scanner, String prompt) {
+        while (true) {
+            String line = readLine(scanner, prompt);
+            try {
+                return Double.parseDouble(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Ожидалось вещественное число, повторите ввод.");
+            }
+        }
+    }
+
+    private static int readInt(Scanner scanner, String prompt) {
+        while (true) {
+            String line = readLine(scanner, prompt);
+            try {
+                return Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Ожидалось целое число, повторите ввод.");
+            }
+        }
     }
 }

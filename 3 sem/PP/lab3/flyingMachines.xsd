@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="flyingMachines">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="machine" type="MachineType" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:complexType name="MachineType">
+        <xs:sequence>
+            <xs:element name="id" type="xs:string"/>
+            <xs:element name="modelCode" type="xs:string"/>
+            <xs:element name="modelName" type="xs:string"/>
+            <xs:element name="releaseDate" type="MonthYearType"/>
+            <xs:element name="price" type="xs:double"/>
+            <xs:element name="maxWeight" type="xs:double"/>
+            <xs:element name="manual" type="xs:string"/>
+            <xs:choice>
+                <xs:sequence>
+                    <xs:element name="sailArea" type="xs:double"/>
+                    <xs:element name="frameMaterial" type="xs:string"/>
+                </xs:sequence>
+                <xs:sequence>
+                    <xs:element name="enginePower" type="xs:double"/>
+                    <xs:element name="fuelCapacity" type="xs:double"/>
+                </xs:sequence>
+            </xs:choice>
+        </xs:sequence>
+
+        <xs:attribute name="type" use="required">
+            <xs:simpleType>
+                <xs:restriction base="xs:string">
+                    <xs:enumeration value="HangGlider"/>
+                    <xs:enumeration value="MotorGlider"/>
+                </xs:restriction>
+            </xs:simpleType>
+        </xs:attribute>
+    </xs:complexType>
+
+    <xs:simpleType name="MonthYearType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="(0[1-9]|1[0-2])\.\d{4}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+</xs:schema>

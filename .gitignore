@@ -1,0 +1,52 @@
+# ===== Артефакты сборки и бинарники =====
+*.class
+*.o
+*.obj
+*.so
+*.dll
+*.exe
+*.out
+a.out
+target/
+build/
+out/
+.gradle/
+*.jar
+
+# ===== CMake =====
+CMakeFiles/
+CMakeCache.txt
+cmake-build-*/
+compile_commands.json
+
+# ===== IDE / редакторы =====
+.vscode/
+.idea/
+*.iml
+.continue/
+*.swp
+
+# ===== Логи и временные файлы =====
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# ===== Файлы ОС =====
+.DS_Store
+Thumbs.db
+
+# ===== Медиа =====
+*.mp4
+
+# ===== PP/lab3: файлы, создаваемые программой во время работы =====
+3 sem/PP/lab3/data.txt
+3 sem/PP/lab3/data.xml
+3 sem/PP/lab3/data.json
+3 sem/PP/lab3/data.zip
+3 sem/PP/lab3/data.jar
+3 sem/PP/lab3/password
+3 sem/PP/lab3/vault.bin
+3 sem/PP/lab3/current_info.txt
+3 sem/PP/lab3/error.log
