@@ -1,0 +1,76 @@
+{
+  "flyingMachines": [
+    {
+      "type": "HangGlider",
+      "id": "HG-001",
+      "modelCode": "D-Alpha",
+      "modelName": "SwiftStream",
+      "releaseDate": "01.2022",
+      "price": 1250.0,
+      "maxWeight": 110.0,
+      "manual": "",
+      "sailArea": 14.5,
+      "frameMaterial": "Carbon"
+    },
+    {
+      "type": "HangGlider",
+      "id": "HG-005",
+      "modelCode": "D-Zeta",
+      "modelName": "Nighthawk",
+      "releaseDate": "09.2022",
+      "price": 1950.0,
+      "maxWeight": 108.0,
+      "manual": "Подарочная упаковка",
+      "sailArea": 16.0,
+      "frameMaterial": "Carbon"
+    },
+    {
+      "type": "HangGlider",
+      "id": "HG-014",
+      "modelCode": "D-Beta",
+      "modelName": "Vortex 100",
+      "releaseDate": "03.2024",
+      "price": 1980.0,
+      "maxWeight": 112.0,
+      "manual": "Каталог \"2024\"",
+      "sailArea": 15.0,
+      "frameMaterial": "Carbon"
+    },
+    {
+      "type": "MotorGlider",
+      "id": "MG-002",
+      "modelCode": "M-Delta",
+      "modelName": "CloudRunner",
+      "releaseDate": "04.2022",
+      "price": 9200.0,
+      "maxWeight": 350.0,
+      "manual": "",
+      "enginePower": 55.0,
+      "fuelCapacity": 50.0
+    },
+    {
+      "type": "MotorGlider",
+      "id": "MG-006",
+      "modelCode": "M-Delta",
+      "modelName": "CloudRunner 2",
+      "releaseDate": "12.2022",
+      "price": 10500.0,
+      "maxWeight": 360.0,
+      "manual": "Комплект: шлем & крепления",
+      "enginePower": 58.0,
+      "fuelCapacity": 55.0
+    },
+    {
+      "type": "MotorGlider",
+      "id": "MG-012",
+      "modelCode": "M-Omega",
+      "modelName": "ThunderBird Elite",
+      "releaseDate": "12.2023",
+      "price": 13500.0,
+      "maxWeight": 430.0,
+      "manual": "Корпоративный заказ",
+      "enginePower": 85.0,
+      "fuelCapacity": 95.0
+    }
+  ]
+}

@@ -50,3 +50,14 @@ Thumbs.db
 3 sem/PP/lab3/vault.bin
 3 sem/PP/lab3/current_info.txt
 3 sem/PP/lab3/error.log
+
+# ===== PP/lab5: файлы, создаваемые программой во время работы =====
+3 sem/PP/lab5/data.txt
+3 sem/PP/lab5/data.xml
+3 sem/PP/lab5/data.json
+3 sem/PP/lab5/data.zip
+3 sem/PP/lab5/data.jar
+3 sem/PP/lab5/password
+3 sem/PP/lab5/vault.bin
+3 sem/PP/lab5/current_info.txt
+3 sem/PP/lab5/error.log

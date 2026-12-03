@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE flyingMachines SYSTEM "flyingMachines.dtd">
+<flyingMachines>
+    <machine type="HangGlider">
+        <id>HG-777</id>
+        <modelCode>D-Test</modelCode>
+        <modelName>Test Glider</modelName>
+        <releaseDate>05.2024</releaseDate>
+        <price>1000.0</price>
+        <maxWeight>100.0</maxWeight>
+        <manual>Тестовая запись</manual>
+        <sailArea>13.0</sailArea>
+        <frameMaterial>Aluminum</frameMaterial>
+    </machine>
+    <machine type="HangGlider">
+        <id>HG-778</id>
+        <modelCode>D-Test</modelCode>
+        <modelName>Broken Date</modelName>
+        <releaseDate>30.2025</releaseDate>
+        <price>1100.0</price>
+        <maxWeight>101.0</maxWeight>
+        <manual/>
+        <sailArea>13.1</sailArea>
+        <frameMaterial>Aluminum</frameMaterial>
+    </machine>
+    <machine type="Glider">
+        <id>XX-779</id>
+        <modelCode>D-Test</modelCode>
+        <modelName>Unknown Type</modelName>
+        <releaseDate>06.2024</releaseDate>
+        <price>1200.0</price>
+        <maxWeight>102.0</maxWeight>
+        <manual/>
+        <sailArea>13.2</sailArea>
+        <frameMaterial>Aluminum</frameMaterial>
+    </machine>
+    <machine type="MotorGlider">
+        <id>MG-778</id>
+        <modelCode>M-Test</modelCode>
+        <modelName>Broken Price</modelName>
+        <releaseDate>07.2024</releaseDate>
+        <price>dabann</price>
+        <maxWeight>300.0</maxWeight>
+        <manual/>
+        <enginePower>50.0</enginePower>
+        <fuelCapacity>40.0</fuelCapacity>
+    </machine>
+    <machine type="MotorGlider">
+        <id>MG-779</id>
+        <modelCode>M-Test</modelCode>
+        <modelName>Wrong Order</modelName>
+        <price>1300.0</price>
+        <releaseDate>08.2024</releaseDate>
+        <maxWeight>310.0</maxWeight>
+        <manual/>
+        <enginePower>51.0</enginePower>
+        <fuelCapacity>41.0</fuelCapacity>
+    </machine>
+</flyingMachines>

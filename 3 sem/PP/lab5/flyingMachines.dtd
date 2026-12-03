@@ -1,0 +1,18 @@
+<!ELEMENT flyingMachines (machine*)>
+
+<!ELEMENT machine (id, modelCode, modelName, releaseDate, price, maxWeight, manual, ((sailArea, frameMaterial) | (enginePower, fuelCapacity)))>
+<!ATTLIST machine type (HangGlider | MotorGlider) #REQUIRED>
+
+<!ELEMENT id (#PCDATA)>
+<!ELEMENT modelCode (#PCDATA)>
+<!ELEMENT modelName (#PCDATA)>
+<!ELEMENT releaseDate (#PCDATA)>
+<!ELEMENT price (#PCDATA)>
+<!ELEMENT maxWeight (#PCDATA)>
+<!ELEMENT manual (#PCDATA)>
+
+<!ELEMENT sailArea (#PCDATA)>
+<!ELEMENT frameMaterial (#PCDATA)>
+
+<!ELEMENT enginePower (#PCDATA)>
+<!ELEMENT fuelCapacity (#PCDATA)>
