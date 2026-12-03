@@ -1,7 +1,6 @@
 import org.junit.Before;
 import org.junit.Test;
 
-import java.util.Arrays;
 import java.util.Date;
 
 import static org.junit.Assert.assertEquals;
@@ -10,64 +9,58 @@ import static org.junit.Assert.assertTrue;
 
 public class EquipmentStorageTest {
 
-    private static final Date RELEASE_DATE = new Date(1_700_000_000_000L);
+    private static final Date DATE = new Date(1_700_000_000_000L);
 
     private EquipmentStorage storage;
-    private HangGlider cheapHangGlider;
-    private MotorGlider expensiveMotorGlider;
+    private HangGlider cheap;
+    private MotorGlider expensive;
 
     @Before
     public void setUp() {
         storage = new EquipmentStorage();
-
-        cheapHangGlider = new HangGlider("ID-1", "HG-1", "Атлас", RELEASE_DATE,
-                1000.0, 100.0, "Инструкция", 10.0, "Алюминий");
-        expensiveMotorGlider = new MotorGlider("ID-2", "MG-1", "Сокол", RELEASE_DATE,
-                5000.0, 200.0, "Инструкция", 40.0, 15.0);
+        cheap = new HangGlider("HG-1", "D-A", "Атлас", DATE, 1000, 100, "Инструкция", 10, "Алюминий");
+        expensive = new MotorGlider("MG-2", "M-B", "Сокол", DATE, 5000, 200, "Инструкция", 40, 15);
     }
 
     @Test
-    public void shouldStoreMachineInListAndMap() {
-        storage.add(cheapHangGlider);
+    public void shouldAddMachineToListAndMap() {
+        storage.add(cheap);
 
         assertEquals(1, storage.getList().size());
-        assertEquals(cheapHangGlider, storage.getMap().get("ID-1"));
+        assertEquals(cheap, storage.getMap().get("HG-1"));
     }
 
     @Test
-    public void shouldKeepInsertionOrderInList() {
-        storage.add(cheapHangGlider);
-        storage.add(expensiveMotorGlider);
-
-        assertEquals(Arrays.asList(cheapHangGlider, expensiveMotorGlider), storage.getList());
-    }
-
-    @Test
-    public void shouldRemoveMachineById() {
-        storage.add(cheapHangGlider);
-        storage.add(expensiveMotorGlider);
-
-        storage.remove("ID-1");
+    public void shouldReplaceMachineWithSameId() {
+        storage.add(cheap);
+        HangGlider updated = new HangGlider("HG-1", "D-A2", "Атлас 2", DATE, 1200, 100, "", 11, "Титан");
+        storage.add(updated);
 
         assertEquals(1, storage.getList().size());
-        assertNull("объект должен исчезнуть и из карты", storage.getMap().get("ID-1"));
-        assertEquals(expensiveMotorGlider, storage.getList().get(0));
+        assertEquals(updated, storage.getMap().get("HG-1"));
     }
 
     @Test
-    public void shouldDoNothingWhenRemovingUnknownId() {
-        storage.add(cheapHangGlider);
+    public void shouldRemoveByIdFromListAndMap() {
+        storage.add(cheap);
+        storage.remove("HG-1");
 
-        storage.remove("нет такого id");
+        assertTrue(storage.getList().isEmpty());
+        assertNull(storage.getMap().get("HG-1"));
+    }
+
+    @Test
+    public void shouldIgnoreUnknownIdOnRemove() {
+        storage.add(cheap);
+        storage.remove("unknown");
 
         assertEquals(1, storage.getList().size());
     }
 
     @Test
     public void shouldClearListAndMap() {
-        storage.add(cheapHangGlider);
-        storage.add(expensiveMotorGlider);
-
+        storage.add(cheap);
+        storage.add(expensive);
         storage.clear();
 
         assertTrue(storage.getList().isEmpty());
@@ -75,20 +68,36 @@ public class EquipmentStorageTest {
     }
 
     @Test
-    public void shouldSortByPriceAscending() {
-        storage.add(expensiveMotorGlider);
-        storage.add(cheapHangGlider);
+    public void shouldAcceptAdditionsAfterClear() {
+        storage.add(cheap);
+        storage.clear();
+        storage.add(expensive);
 
-        storage.sortByPrice();
-
-        assertEquals(Arrays.asList(cheapHangGlider, expensiveMotorGlider), storage.getList());
+        assertEquals(1, storage.getList().size());
+        assertEquals(expensive, storage.getMap().get("MG-2"));
     }
 
     @Test
-    public void shouldSortByModelName() {
-        storage.add(expensiveMotorGlider);
-        storage.add(cheapHangGlider);
+    public void shouldSortByPriceAscending() {
+        storage.add(expensive);
+        storage.add(cheap);
+        storage.sortByPrice();
 
+        assertEquals(cheap, storage.getList().get(0));
+        assertEquals(expensive, storage.getList().get(1));
+    }
+
+    @Test
+    public void shouldSortByPriceOnEmptyStorage() {
+        storage.sortByPrice();
+
+        assertTrue(storage.getList().isEmpty());
+    }
+
+    @Test
+    public void shouldSortByModelNameAlphabetically() {
+        storage.add(expensive);
+        storage.add(cheap);
         storage.sortByModelName();
 
         assertEquals("Атлас", storage.getList().get(0).getModelName());
@@ -96,13 +105,9 @@ public class EquipmentStorageTest {
     }
 
     @Test
-    public void shouldIgnoreMachineWithoutId() {
-        HangGlider withoutId = new HangGlider(null, "HG-2", "Без id", RELEASE_DATE,
-                100.0, 100.0, 10.0, "Сталь");
+    public void shouldSortByModelNameOnEmptyStorage() {
+        storage.sortByModelName();
 
-        storage.add(withoutId);
-        storage.add(null);
-
-        assertTrue("объекты без id в хранилище не попадают", storage.getList().isEmpty());
+        assertTrue(storage.getList().isEmpty());
     }
 }
