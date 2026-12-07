@@ -1,6 +1,5 @@
 import java.util.Date;
 
-/** Конкретный строитель мотоплана (паттерн Builder). */
 public class MotorGliderBuilder extends FlyingMachineBuilder {
     private double enginePower;
     private double fuelCapacity;

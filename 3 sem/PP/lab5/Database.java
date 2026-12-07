@@ -1,8 +1,4 @@
-/**
- * Singleton: единая точка подключения к «базе данных» — общему хранилищу
- * объектов и файлу данных. Идиома Holder даёт ленивую и потокобезопасную
- * инициализацию единственного экземпляра.
- */
+
 public final class Database {
     private static final String DEFAULT_DATA_FILE = "data.txt";
 

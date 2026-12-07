@@ -1,6 +1,5 @@
 import java.util.Date;
 
-/** Конкретный строитель дельтоплана (паттерн Builder). */
 public class HangGliderBuilder extends FlyingMachineBuilder {
     private double sailArea;
     private String frameMaterial;

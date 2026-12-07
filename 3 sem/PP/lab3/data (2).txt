@@ -1,0 +1,7 @@
+Type;ID;ModelCode;ModelName;ReleaseDate;Price;MaxWeight;Manual;Specific1;Specific2
+HangGlider;HG-001;D-Alpha;SwiftStream;01.2022;1250.0;110.0;;14.5;Carbon
+HangGlider;HG-005;D-Zeta;Nighthawk;09.2022;1950.0;108.0;Подарочная упаковка;16.0;Carbon
+HangGlider;HG-014;D-Beta;Vortex 100;03.2024;1980.0;112.0;Каталог "2024";15.0;Carbon
+MotorGlider;MG-002;M-Delta;CloudRunner;04.2022;9200.0;350.0;;55.0;50.0
+MotorGlider;MG-006;M-Delta;CloudRunner 2;12.2022;10500.0;360.0;Комплект: шлем & крепления;58.0;55.0
+MotorGlider;MG-012;M-Omega;ThunderBird Elite;12.2023;13500.0;430.0;Корпоративный заказ;85.0;95.0

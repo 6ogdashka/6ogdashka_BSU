@@ -1,9 +1,5 @@
 import java.util.Date;
 
-/**
- * Абстрактный строитель сложного объекта FlyingMachine (паттерн Builder).
- * Все этапы сборки объявлены абстрактно, конкретные строители их реализуют.
- */
 public abstract class FlyingMachineBuilder {
     protected String id;
     protected String modelCode;
