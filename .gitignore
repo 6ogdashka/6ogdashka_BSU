@@ -1,0 +1,15 @@
+build/
+build-*/
+build-qt/
+.qtcreator/
+*.user
+
+# артефакты qmake (если собирать в каталоге проекта)
+Makefile
+Makefile.*
+*.o
+moc_*.cpp
+moc_*.h
+moc_predefs.h
+ui_*.h
+.qmake.stash
