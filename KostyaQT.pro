@@ -7,6 +7,10 @@ CONFIG += c++17
 TARGET = KostyaQT
 TEMPLATE = app
 
+# exe и библиотека всегда в одном каталоге (в т.ч. на Windows, где MSVC
+# иначе раскладывает по debug/ и release/) — приложение ищет DLL рядом с собой
+DESTDIR = $$PWD/bin
+
 SOURCES += \
     gamecore.cpp \
     main.cpp \

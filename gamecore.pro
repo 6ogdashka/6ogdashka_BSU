@@ -8,6 +8,9 @@ CONFIG -= app_bundle
 
 TARGET = game_core
 
+# тот же каталог, что и у приложения — библиотека лежит рядом с exe
+DESTDIR = $$PWD/bin
+
 DEFINES += TC_BUILD_DLL
 
 SOURCES += gamecore.cpp

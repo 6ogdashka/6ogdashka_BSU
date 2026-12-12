@@ -44,14 +44,24 @@ tst_net.cpp        тесты сети/переменной среды (GUI + TC
 2. Выбрать kit, нажать «Собрать» (Ctrl+B), затем «Запустить» (Ctrl+R).
 3. Динамическая библиотека `game_core` собирается **автоматически** при сборке
    приложения и кладётся в тот же каталог, что и exe — приложение находит её
-   через `QLibrary`.
+   через `QLibrary`. Оба файла всегда попадают в `bin/` проекта
+   (`bin/KostyaQT` + `bin/libgame_core.so`, на Windows — `bin\KostyaQT.exe` +
+   `bin\game_core.dll`), независимо от debug/release и компилятора.
 
 Из терминала:
 
 ```bash
 mkdir build-qt && cd build-qt
 qmake6 ../KostyaQT.pro && make -j
-./KostyaQT
+../bin/KostyaQT
+```
+
+**Windows (Qt Creator):** нужен установленный Qt 6 (kit MSVC 2019/2022 x64 или
+MinGW 64-bit). Открываете `KostyaQT.pro` тем же способом; при первом «Создать игру»
+Windows спросит разрешение в файрволе — разрешить. Если запускать exe **вне**
+Qt Creator, скопируйте рядом библиотеки Qt:
+```bat
+windeployqt bin\KostyaQT.exe
 ```
 
 CMake-сборка (`CMakeLists.txt`) остаётся для п. 2a задания — оба варианта собирают

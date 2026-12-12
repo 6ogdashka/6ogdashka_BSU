@@ -7,6 +7,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets Network Test)
 
+# MSVC: исходники в UTF-8 (в них русские строки) — иначе в интерфейсе будут кракозябры
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 # Стандартная настройка Qt: включает AUTOMOC и AUTOUIC (форма mainwindow.ui)
 qt_standard_project_setup()
 
