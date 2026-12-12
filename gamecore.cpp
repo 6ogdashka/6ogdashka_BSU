@@ -1,32 +1,42 @@
 #include "gamecore.h"
 
-// Проверяет 4 клетки: если они одинаковые и не пустые — это победа.
-static int checkLine(const char *c, int a, int b, int d, int e)
+// Проверяет три клетки: если они одинаковые и не пустые — это победа.
+static int checkTriple(const char *c, int a, int b, int d)
 {
-    if (c[a] == '.' || c[a] != c[b] || c[a] != c[d] || c[a] != c[e])
+    if (c[a] == '.' || c[a] != c[b] || c[a] != c[d])
         return 0;
     return c[a] == 'X' ? 1 : 2;
 }
 
 extern "C" TC_API int tc_check_win(const char *cells)
 {
-    // строки и столбцы
-    for (int i = 0; i < 4; ++i) {
-        int row = checkLine(cells, i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 3);
-        if (row)
-            return row;
-        int col = checkLine(cells, i, 4 + i, 8 + i, 12 + i);
-        if (col)
-            return col;
+    // победа — 3 одинаковых подряд: по горизонтали, вертикали или диагонали
+    for (int row = 0; row < 4; ++row) {
+        for (int col = 0; col < 4; ++col) {
+            const int i = row * 4 + col;
+
+            if (col <= 1) {                 // — горизонталь
+                const int w = checkTriple(cells, i, i + 1, i + 2);
+                if (w)
+                    return w;
+            }
+            if (row <= 1) {                 // | вертикаль
+                const int w = checkTriple(cells, i, i + 4, i + 8);
+                if (w)
+                    return w;
+            }
+            if (row <= 1 && col <= 1) {     // \ диагональ
+                const int w = checkTriple(cells, i, i + 5, i + 10);
+                if (w)
+                    return w;
+            }
+            if (row <= 1 && col >= 2) {     // / диагональ
+                const int w = checkTriple(cells, i, i + 3, i + 6);
+                if (w)
+                    return w;
+            }
+        }
     }
-    // главная диагональ
-    int d1 = checkLine(cells, 0, 5, 10, 15);
-    if (d1)
-        return d1;
-    // побочная диагональ
-    int d2 = checkLine(cells, 3, 6, 9, 12);
-    if (d2)
-        return d2;
     return 0;
 }
 

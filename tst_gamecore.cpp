@@ -13,8 +13,9 @@ class TestGameCore : public QObject
     Q_OBJECT
 private slots:
     void noWinner();
-    void threeInARowIsNotWin();
-    void rowWin();
+    void twoInARowIsNotWin();
+    void threeInARowWins();
+    void fourInARowAlsoWins();
     void columnWin();
     void mainDiagonalWin();
     void antiDiagonalWin();
@@ -31,37 +32,47 @@ void TestGameCore::noWinner()
     QCOMPARE(tc_board_full(board.constData()), 0);
 }
 
-void TestGameCore::threeInARowIsNotWin()
+void TestGameCore::twoInARowIsNotWin()
 {
-    // Три в ряд на поле 4x4 победой не считается.
-    const QByteArray board = makeBoard("XXX.",
-                                       "O.O.",
-                                       "O...",
-                                       "...O");
+    // Двух подряд для победы мало.
+    const QByteArray board = makeBoard("XX..",
+                                       "OO..",
+                                       "....",
+                                       "....");
     QCOMPARE(tc_check_win(board.constData()), 0);
 }
 
-void TestGameCore::rowWin()
+void TestGameCore::threeInARowWins()
 {
-    const QByteArray xBoard = makeBoard("....",
-                                        "XXXX",
-                                        "OO..",
-                                        "O...");
+    const QByteArray xBoard = makeBoard("XXX.",
+                                        "O.O.",
+                                        "O...",
+                                        "...O");
     QCOMPARE(tc_check_win(xBoard.constData()), 1);
 
     const QByteArray oBoard = makeBoard("X...",
                                         "....",
-                                        "OOOO",
+                                        "OOO.",
                                         "...X");
     QCOMPARE(tc_check_win(oBoard.constData()), 2);
+}
+
+void TestGameCore::fourInARowAlsoWins()
+{
+    // Четыре подряд содержат три подряд — это тоже победа.
+    const QByteArray board = makeBoard("....",
+                                       "XXXX",
+                                       "OO..",
+                                       "O...");
+    QCOMPARE(tc_check_win(board.constData()), 1);
 }
 
 void TestGameCore::columnWin()
 {
     const QByteArray board = makeBoard("..O.",
                                        "..O.",
-                                       ".XO.",
-                                       ".XO.");
+                                       "..O.",
+                                       "...X");
     QCOMPARE(tc_check_win(board.constData()), 2);
 }
 
@@ -70,7 +81,7 @@ void TestGameCore::mainDiagonalWin()
     const QByteArray board = makeBoard("X...",
                                        ".X..",
                                        "..X.",
-                                       "...X");
+                                       "....");
     QCOMPARE(tc_check_win(board.constData()), 1);
 }
 
@@ -79,7 +90,7 @@ void TestGameCore::antiDiagonalWin()
     const QByteArray board = makeBoard("...O",
                                        "..O.",
                                        ".O..",
-                                       "O...");
+                                       "....");
     QCOMPARE(tc_check_win(board.constData()), 2);
 }
 

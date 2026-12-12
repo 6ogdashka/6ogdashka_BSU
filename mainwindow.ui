@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Крестики-нолики 4x4 (по сети)</string>
+   <string>Крестики-нолики 4x4 — 3 в ряд (по сети)</string>
   </property>
   <layout class="QVBoxLayout" name="mainLayout">
    <item>

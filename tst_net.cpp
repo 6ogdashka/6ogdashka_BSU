@@ -105,7 +105,7 @@ void TestNet::localMoveIsSentAndWinIsDetected()
     QVERIFY(peer.waitForConnected(3000));
     QTRY_VERIFY(host.isConnected());
 
-    // X: 0, 1, 2, 3   O: 4, 5, 6
+    // X: 0, 1, 2 (три в ряд — победа)   O: 4, 5
     pressCell(host, 0);
     QTRY_VERIFY(peer.canReadLine());
     QCOMPARE(QString::fromUtf8(peer.readLine()).trimmed(), QString("MOVE 0"));
@@ -121,14 +121,9 @@ void TestNet::localMoveIsSentAndWinIsDetected()
     peer.write("MOVE 5\n");
     QTRY_COMPARE(host.cell(5), QString("O"));
 
-    pressCell(host, 2);
+    pressCell(host, 2); // третья X в ряд — игра заканчивается
     QTRY_VERIFY(peer.canReadLine());
     QCOMPARE(QString::fromUtf8(peer.readLine()).trimmed(), QString("MOVE 2"));
-
-    peer.write("MOVE 6\n");
-    QTRY_COMPARE(host.cell(6), QString("O"));
-
-    pressCell(host, 3);
     QTRY_VERIFY(host.isGameOver());
     QVERIFY(host.statusText().contains("Победили X"));
 }
